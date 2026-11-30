@@ -9,7 +9,7 @@ namespace Cjayride.MLZTrailScrolls
     {
         public const string PluginGuid = "cjayride.MLZTrailScrolls";
         public const string PluginName = "MLZ Trail Scrolls";
-        public const string PluginVersion = "1.2.1";
+        public const string PluginVersion = "1.2.2";
 
         internal static ManualLogSource Log;
 
@@ -19,6 +19,7 @@ namespace Cjayride.MLZTrailScrolls
             TrailRecipeCosts.Bind(Config);
             var harmony = new Harmony(PluginGuid);
             harmony.PatchAll();
+            HaldorOfferSell.PatchTradersExtended(harmony);
             TrailRecipeCostRetry.Start(this);
             Logger.LogInfo("MLZ trail scrolls: craft offerings, sell to Haldor, use scroll to pin the nearest boss site.");
         }

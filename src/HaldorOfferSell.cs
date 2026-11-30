@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using HarmonyLib;
 using UnityEngine;
 
@@ -6,20 +7,67 @@ namespace Cjayride.MLZTrailScrolls
 {
     internal static class HaldorOfferSell
     {
-        internal static bool TrySell(StoreGui storeGui)
+        private static FieldInfo _teSelectedItem;
+        private static FieldInfo _teItemField;
+        internal static bool TradersExtendedPatched;
+
+        internal static void PatchTradersExtended(Harmony harmony)
         {
-            if (storeGui == null || Player.m_localPlayer == null || storeGui.m_trader == null)
+            System.Type panel = AccessTools.TypeByName("TradersExtended.StorePanel");
+            if (panel == null)
             {
-                return false;
+                Plugin.Log?.LogInfo("TradersExtended not found; using vanilla Haldor sell only.");
+                return;
             }
 
-            if (!IsHaldor(storeGui.m_trader))
+            MethodInfo sell = AccessTools.Method(panel, "SellSelectedItem", new[] { typeof(StoreGui) });
+            if (sell == null)
             {
-                return false;
+                Plugin.Log?.LogWarning("TradersExtended StorePanel.SellSelectedItem not found.");
+                return;
             }
 
-            ItemDrop.ItemData item = FindTrailOffer(Player.m_localPlayer);
-            if (item == null)
+            _teSelectedItem = AccessTools.Field(panel, "selectedItem");
+            harmony.Patch(sell, prefix: new HarmonyMethod(typeof(HaldorOfferSell), nameof(TeSellPrefix)));
+            TradersExtendedPatched = true;
+            Plugin.Log?.LogInfo("Patched TradersExtended Haldor sell for trail offerings.");
+        }
+
+        private static bool TeSellPrefix(StoreGui storeGui)
+        {
+            ItemDrop.ItemData selected = GetTeSelectedItem();
+            if (selected == null)
+            {
+                return true;
+            }
+
+            return !TryGiveScrollFor(storeGui, selected);
+        }
+
+        private static ItemDrop.ItemData GetTeSelectedItem()
+        {
+            if (_teSelectedItem == null)
+            {
+                return null;
+            }
+
+            object selected = _teSelectedItem.GetValue(null);
+            if (selected == null)
+            {
+                return null;
+            }
+
+            if (_teItemField == null)
+            {
+                _teItemField = AccessTools.Field(selected.GetType(), "item");
+            }
+
+            return _teItemField?.GetValue(selected) as ItemDrop.ItemData;
+        }
+
+        internal static bool TryGiveScrollFor(StoreGui storeGui, ItemDrop.ItemData item)
+        {
+            if (storeGui == null || Player.m_localPlayer == null || item == null)
             {
                 return false;
             }
@@ -32,17 +80,12 @@ namespace Cjayride.MLZTrailScrolls
             }
 
             Player player = Player.m_localPlayer;
-            if (!RemoveOneFromSellSlot(player, item))
+            if (!RemoveOne(player, item))
             {
                 return false;
             }
 
             string scrollPrefab = TrailItemMap.ScrollFor(kind);
-            if (string.IsNullOrEmpty(scrollPrefab))
-            {
-                return false;
-            }
-
             bool cheated = player.GetInventory().ItemCheated(item.m_shared.m_name);
             if (player.GetInventory().AddItem(scrollPrefab, 1, item.m_quality, item.m_variant, 0L, string.Empty, cheated) == null)
             {
@@ -55,43 +98,7 @@ namespace Cjayride.MLZTrailScrolls
             storeGui.m_sellEffects?.Create(storeGui.transform.position, Quaternion.identity);
             storeGui.m_trader?.OnSold();
             storeGui.FillList();
-
             return true;
-        }
-
-        internal static bool IsHaldor(Trader trader)
-        {
-            if (trader == null)
-            {
-                return false;
-            }
-
-            return trader.m_name.Contains("$haldor") || trader.name.IndexOf("haldor", System.StringComparison.OrdinalIgnoreCase) >= 0;
-        }
-
-        internal static ItemDrop.ItemData FindTrailOffer(Player player)
-        {
-            if (player == null)
-            {
-                return null;
-            }
-
-            List<ItemDrop.ItemData> items = player.GetInventory().GetAllItems();
-            for (int i = 0; i < items.Count; i++)
-            {
-                ItemDrop.ItemData item = items[i];
-                if (item == null)
-                {
-                    continue;
-                }
-
-                if (TrailItemMap.OfferToKind(PrefabName(item)) != MlzTrailKind.None)
-                {
-                    return item;
-                }
-            }
-
-            return null;
         }
 
         internal static string PrefabName(ItemDrop.ItemData item)
@@ -104,7 +111,7 @@ namespace Cjayride.MLZTrailScrolls
             return item.m_shared?.m_name ?? string.Empty;
         }
 
-        private static bool RemoveOneFromSellSlot(Player player, ItemDrop.ItemData item)
+        private static bool RemoveOne(Player player, ItemDrop.ItemData item)
         {
             if (item.m_stack > 1)
             {
@@ -122,15 +129,25 @@ namespace Cjayride.MLZTrailScrolls
     {
         static void Postfix(StoreGui __instance, ref ItemDrop.ItemData __result)
         {
-            if (!HaldorOfferSell.IsHaldor(__instance?.m_trader))
+            if (__result != null && TrailItemMap.OfferToKind(HaldorOfferSell.PrefabName(__result)) != MlzTrailKind.None)
             {
                 return;
             }
 
-            ItemDrop.ItemData offer = HaldorOfferSell.FindTrailOffer(Player.m_localPlayer);
-            if (offer != null)
+            if (Player.m_localPlayer == null)
             {
-                __result = offer;
+                return;
+            }
+
+            List<ItemDrop.ItemData> items = Player.m_localPlayer.GetInventory().GetAllItems();
+            for (int i = 0; i < items.Count; i++)
+            {
+                ItemDrop.ItemData item = items[i];
+                if (item != null && TrailItemMap.OfferToKind(HaldorOfferSell.PrefabName(item)) != MlzTrailKind.None)
+                {
+                    __result = item;
+                    return;
+                }
             }
         }
     }
@@ -138,9 +155,21 @@ namespace Cjayride.MLZTrailScrolls
     [HarmonyPatch(typeof(StoreGui), "SellItem")]
     internal static class HaldorOfferSellPatch
     {
+        [HarmonyPriority(Priority.First)]
         static bool Prefix(StoreGui __instance)
         {
-            return !HaldorOfferSell.TrySell(__instance);
+            if (HaldorOfferSell.TradersExtendedPatched)
+            {
+                return true;
+            }
+
+            ItemDrop.ItemData item = AccessTools.Method(typeof(StoreGui), "GetSellableItem")?.Invoke(__instance, null) as ItemDrop.ItemData;
+            if (item == null)
+            {
+                return true;
+            }
+
+            return !HaldorOfferSell.TryGiveScrollFor(__instance, item);
         }
     }
 }

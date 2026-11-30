@@ -1,3 +1,6 @@
+## 1.2.2
+- TradersExtended: Haldor sell list ignored trail offerings because `price` was 0 (TE disables those rows). Pack sell JSON now uses price 1; plugin swaps the sale for a trail scroll.
+
 ## 1.2.1
 - Haldor sell button now detects trail offerings even when `m_value` is 0 (vanilla only sells items with a coin value).
 
