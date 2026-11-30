@@ -1,0 +1,12 @@
+{
+  "name": "MLZTrailScrolls",
+  "version_number": "1.2.1",
+  "website_url": "https://github.com/cjayride/MLZTrailScrolls",
+  "description": "Prep-table trail offerings; sell at Haldor for scrolls; use scrolls to ping nearest MLZ heroic or EVA boss sites.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2360",
+    "WackyMole-WackysDatabase-2.6.15",
+    "shudnal-TradersExtended-2.0.6",
+    "cjayride-EpicValheimsAdditions_cjayfix-3.0.0"
+  ]
+}

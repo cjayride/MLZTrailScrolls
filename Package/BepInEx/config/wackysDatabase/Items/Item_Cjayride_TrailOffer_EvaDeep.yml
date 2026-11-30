@@ -1,0 +1,10 @@
+name: Cjayride_TrailOffer_EvaDeep
+m_weight: 2
+m_name: Haldor offering (Jotunn trail)
+m_description: Sell to Haldor for a trail scroll that marks the nearest Jotunn altar or vegvisir.
+clonePrefabName: Entrails
+m_maxStackSize: 1
+m_itemType: Material
+m_value: 0
+m_questItem: false
+m_teleportable: true

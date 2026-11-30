@@ -1,0 +1,14 @@
+﻿name: Cjayride_TrailOffer_Surtr
+clonePrefabName: Cjayride_TrailOffer_Surtr
+craftingStation: "$piece_preptable"
+minStationLevel: 1
+amount: 1
+disabled: false
+requireOnlyOneIngredient: false
+upgrade_reqs: []
+reqs:
+- Surtrstone:20:0:False
+- Softtissue:20:0:False
+- Vineberry:500:0:False
+- MushroomMagecap:500:0:False
+- Coins:0:4000:False

@@ -1,0 +1,10 @@
+name: Cjayride_TrailOffer_Frigga
+m_weight: 2
+m_name: Haldor offering (Frigga trail)
+m_description: Crafted bundle of tribute. Sell to Haldor to receive a Frigga trail scroll that marks the nearest spider lair altar on your map.
+clonePrefabName: Entrails
+m_maxStackSize: 1
+m_itemType: Material
+m_value: 0
+m_questItem: false
+m_teleportable: true

@@ -1,0 +1,13 @@
+﻿name: Cjayride_TrailOffer_Balder
+clonePrefabName: Cjayride_TrailOffer_Balder
+craftingStation: "$piece_preptable"
+minStationLevel: 1
+amount: 1
+disabled: false
+requireOnlyOneIngredient: false
+upgrade_reqs: []
+reqs:
+- DragonEgg:10:0:False
+- TrophyHatchling:10:0:False
+- Thistle:500:0:False
+- Coins:0:2000:False

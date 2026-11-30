@@ -1,0 +1,13 @@
+﻿name: Cjayride_TrailOffer_EvaDeep
+clonePrefabName: Cjayride_TrailOffer_EvaDeep
+craftingStation: "$piece_preptable"
+minStationLevel: 1
+amount: 1
+disabled: false
+requireOnlyOneIngredient: false
+upgrade_reqs: []
+reqs:
+- WolfFang:50:0:False
+- BlackMarble:100:0:False
+- Onion:500:0:False
+- Coins:0:8000:False

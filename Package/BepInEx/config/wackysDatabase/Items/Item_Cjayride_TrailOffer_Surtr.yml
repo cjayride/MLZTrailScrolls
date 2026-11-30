@@ -1,0 +1,10 @@
+name: Cjayride_TrailOffer_Surtr
+m_weight: 2
+m_name: Haldor offering (Surtr trail)
+m_description: Sell to Haldor for a Surtr trail scroll (lava chamber).
+clonePrefabName: Entrails
+m_maxStackSize: 1
+m_itemType: Material
+m_value: 0
+m_questItem: false
+m_teleportable: true

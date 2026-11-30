@@ -1,0 +1,14 @@
+## 1.2.1
+- Haldor sell button now detects trail offerings even when `m_value` is 0 (vanilla only sells items with a coin value).
+
+## 1.2.0
+- Updated default trail offering recipe costs (trophies + biome materials per boss tier).
+
+## 1.1.0
+- Register trail offering prep-table recipes when WDB clones are stripped on dedicated (DedServer load Memory).
+- Thunderstore package includes WDB items, recipes, and default cfg.
+
+## 1.0.0
+- MLZ heroic and EVA boss trail offerings / scrolls (prep table → Haldor → use scroll to ping).
+- BepInEx config overrides trail offering recipe costs (per-offering `Item:Amount` lists).
+- Thunderstore package includes WDB items/recipes and default cfg (not DLL-only).

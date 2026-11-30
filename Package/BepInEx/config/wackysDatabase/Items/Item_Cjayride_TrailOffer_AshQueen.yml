@@ -1,0 +1,10 @@
+name: Cjayride_TrailOffer_AshQueen
+m_weight: 2
+m_name: Haldor offering (Ash Queen trail)
+m_description: Sell to Haldor for an Ash Huldra Queen trail scroll.
+clonePrefabName: Entrails
+m_maxStackSize: 1
+m_itemType: Material
+m_value: 0
+m_questItem: false
+m_teleportable: true
