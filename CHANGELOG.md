@@ -1,3 +1,6 @@
+## 1.2.3
+- Right-click / use trail scrolls actually pings and pins the nearest boss site (Wishbone clones were not detected as our prefab).
+
 ## 1.2.2
 - TradersExtended: Haldor sell list ignored trail offerings because `price` was 0 (TE disables those rows). Pack sell JSON now uses price 1; plugin swaps the sale for a trail scroll.
 

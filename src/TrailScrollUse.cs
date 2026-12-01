@@ -1,5 +1,4 @@
 using HarmonyLib;
-using UnityEngine;
 
 namespace Cjayride.MLZTrailScrolls
 {
@@ -8,29 +7,24 @@ namespace Cjayride.MLZTrailScrolls
     {
         static bool Prefix(Humanoid __instance, Inventory inventory, ItemDrop.ItemData item, bool fromInventoryGui)
         {
-            if (__instance == null || item == null || item.m_dropPrefab == null)
+            if (__instance == null || item == null || __instance != Player.m_localPlayer)
             {
                 return true;
             }
 
-            if (__instance != Player.m_localPlayer)
-            {
-                return true;
-            }
-
-            MlzTrailKind kind = TrailItemMap.ScrollToKind(item.m_dropPrefab.name);
+            MlzTrailKind kind = TrailItemMap.KindFromScrollItem(item);
             if (kind == MlzTrailKind.None)
             {
                 return true;
             }
 
-            Player player = Player.m_localPlayer;
-            if (!inventory.ContainsItem(item))
+            Inventory inv = inventory != null ? inventory : Player.m_localPlayer.GetInventory();
+            if (inv == null || !inv.ContainsItem(item))
             {
                 return true;
             }
 
-            if (!TrailLocationPing.TryPing(player, kind))
+            if (!TrailLocationPing.TryPing(Player.m_localPlayer, kind))
             {
                 return false;
             }
@@ -38,11 +32,11 @@ namespace Cjayride.MLZTrailScrolls
             if (item.m_stack > 1)
             {
                 item.m_stack--;
-                inventory.Changed();
+                inv.Changed();
             }
             else
             {
-                inventory.RemoveItem(item);
+                inv.RemoveItem(item);
             }
 
             return false;

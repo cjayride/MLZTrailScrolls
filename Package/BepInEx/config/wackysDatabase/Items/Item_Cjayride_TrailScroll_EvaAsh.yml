@@ -1,10 +1,10 @@
-name: Cjayride_TrailScroll_EvaAsh
+﻿name: Cjayride_TrailScroll_EvaAsh
 m_weight: 0.1
 m_name: Trail scroll (Hel Demon)
 m_description: Use to mark the nearest Hel Demon altar or vegvisir. Consumed on use.
 clonePrefabName: Wishbone
 m_maxStackSize: 10
-m_itemType: Material
+m_itemType: Consumable
 m_value: 0
 m_questItem: false
 m_teleportable: true

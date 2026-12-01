@@ -1,10 +1,10 @@
-name: Cjayride_TrailScroll_EvaMist
+﻿name: Cjayride_TrailScroll_EvaMist
 m_weight: 0.1
 m_name: Trail scroll (Svartalfar Queen)
 m_description: Use to mark the nearest Svartalfar Queen altar or vegvisir. Consumed on use.
 clonePrefabName: Wishbone
 m_maxStackSize: 10
-m_itemType: Material
+m_itemType: Consumable
 m_value: 0
 m_questItem: false
 m_teleportable: true

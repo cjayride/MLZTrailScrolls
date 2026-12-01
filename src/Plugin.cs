@@ -9,7 +9,7 @@ namespace Cjayride.MLZTrailScrolls
     {
         public const string PluginGuid = "cjayride.MLZTrailScrolls";
         public const string PluginName = "MLZ Trail Scrolls";
-        public const string PluginVersion = "1.2.2";
+        public const string PluginVersion = "1.2.3";
 
         internal static ManualLogSource Log;
 
