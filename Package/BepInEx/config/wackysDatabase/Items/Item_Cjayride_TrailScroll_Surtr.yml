@@ -2,9 +2,10 @@
 m_weight: 0.1
 m_name: Trail scroll (Surtr)
 m_description: Use to mark the nearest Surtr lava chamber. Consumed on use.
-clonePrefabName: Wishbone
+clonePrefabName: Honey
 m_maxStackSize: 10
 m_itemType: Consumable
 m_value: 0
 m_questItem: false
 m_teleportable: true
+

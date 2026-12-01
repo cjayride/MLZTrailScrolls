@@ -7,8 +7,14 @@ namespace Cjayride.MLZTrailScrolls
     {
         internal static bool TryPing(Player player, MlzTrailKind kind)
         {
-            if (player == null || ZoneSystem.instance == null || Minimap.instance == null)
+            if (player == null)
             {
+                return false;
+            }
+
+            if (ZoneSystem.instance == null || Minimap.instance == null)
+            {
+                Announce(player, "Trail scroll", "World map is not ready yet. Use the scroll again in a moment.", false);
                 return false;
             }
 
@@ -18,108 +24,177 @@ namespace Cjayride.MLZTrailScrolls
             }
 
             string[] patterns = PatternsFor(kind);
-            if (patterns == null || patterns.Length == 0)
+            string[] exact = ExactNamesFor(kind);
+            if ((patterns == null || patterns.Length == 0) && (exact == null || exact.Length == 0))
             {
+                Announce(player, "Trail scroll", "This scroll has no location list.", false);
                 return false;
             }
 
             Vector3 origin = player.transform.position;
-            bool found = false;
-            ZoneSystem.LocationInstance best = default;
-            float bestDist = float.MaxValue;
-
-            foreach (ZoneSystem.LocationInstance inst in ZoneSystem.instance.GetLocationList())
+            if (TryFindInstance(origin, exact, patterns, out Vector3 pos, out string locName, out float dist))
             {
-                string name = inst.m_location.m_prefabName;
-                if (!NameMatches(name, patterns))
-                {
-                    continue;
-                }
+                ShowFound(player, kind, pos, locName, dist);
+                return true;
+            }
 
-                float dist = Vector3.Distance(origin, inst.m_position);
-                if (dist < bestDist)
+            bool typeRegistered = LocationTypeRegistered(exact, patterns, out string registeredName);
+            if (Game.instance != null)
+            {
+                string ask = !string.IsNullOrEmpty(registeredName) ? registeredName : (exact != null && exact.Length > 0 ? exact[0] : null);
+                if (!string.IsNullOrEmpty(ask))
                 {
-                    bestDist = dist;
-                    best = inst;
-                    found = true;
+                    Game.instance.DiscoverClosestLocation(ask, origin, BossLabel(kind) + " trail", (int)Minimap.PinType.Boss, true);
                 }
             }
 
-            if (!found)
+            string title = BossLabel(kind) + " trail";
+            string body;
+            if (typeRegistered)
             {
-                player.Message(MessageHud.MessageType.Center, "No " + BossLabel(kind) + " site found on this world yet. Explore new zones.");
-                return false;
+                body = "No " + BossLabel(kind) + " dungeon is placed on this world yet (looked for " + registeredName + "). Fog of war does not hide these — if MonsterLabZ had spawned it, the map would open and pin it. This world likely never generated that site.";
+            }
+            else
+            {
+                body = "MonsterLabZ did not register a " + BossLabel(kind) + " dungeon location on this world (expected names like SpiderCave01). The scroll cannot pin what was never spawned.";
             }
 
-            Vector3 pos = best.m_position;
-            Minimap.instance.AddPin(pos, Minimap.PinType.Icon1, BossLabel(kind) + " trail", true, false, player.GetPlayerID());
-            Chat.instance.SendPing(pos);
-            player.Message(MessageHud.MessageType.Center, "Marked nearest " + BossLabel(kind) + " site (" + bestDist.ToString("0") + "m).");
-            return true;
+            Announce(player, title, body, false);
+            return false;
         }
 
         private static bool TryPingKraken(Player player)
         {
             Vector3 origin = player.transform.position;
+            if (TryFindInstance(origin, ExactNamesFor(MlzTrailKind.Kraken), PatternsFor(MlzTrailKind.Kraken), out Vector3 pos, out string locName, out float dist))
+            {
+                ShowFound(player, MlzTrailKind.Kraken, pos, locName, dist);
+                return true;
+            }
+
+            Vector3 pingPos = origin + player.transform.forward * 800f;
+            pingPos.y = 0f;
+            Minimap.instance.DiscoverLocation(pingPos, Minimap.PinType.Icon2, "Kraken hunt", true);
+            Chat.instance?.SendPing(pingPos);
+            Announce(player, "Kraken trail", "No Kraken dungeon listed. A hunt ping was placed ahead — search open ocean in thunderstorms.", true);
+            return true;
+        }
+
+        private static void ShowFound(Player player, MlzTrailKind kind, Vector3 pos, string locName, float dist)
+        {
+            string pin = BossLabel(kind) + " trail";
+            Minimap.instance.DiscoverLocation(pos, Minimap.PinType.Boss, pin, true);
+            Chat.instance?.SendPing(pos);
+            player.SetLookDir(pos - player.transform.position, 3.5f);
+            Announce(
+                player,
+                pin,
+                "Marked nearest " + BossLabel(kind) + " site (" + locName + ") at " + dist.ToString("0") + " m. The map should open on the pin even if that forest is still fogged.",
+                true);
+        }
+
+        private static void Announce(Player player, string title, string body, bool success)
+        {
+            player.Message(MessageHud.MessageType.Center, body);
+            player.Message(MessageHud.MessageType.TopLeft, title + ": " + body);
+            if (TextViewer.instance != null)
+            {
+                TextViewer.instance.ShowText(TextViewer.Style.Rune, title, body, autoHide: true);
+            }
+
+            Plugin.Log?.LogInfo((success ? "Trail ping OK: " : "Trail ping miss: ") + title + " — " + body);
+        }
+
+        private static bool TryFindInstance(Vector3 origin, string[] exact, string[] patterns, out Vector3 pos, out string locName, out float dist)
+        {
+            pos = Vector3.zero;
+            locName = string.Empty;
+            dist = float.MaxValue;
             bool found = false;
-            ZoneSystem.LocationInstance best = default;
-            float bestDist = float.MaxValue;
 
             foreach (ZoneSystem.LocationInstance inst in ZoneSystem.instance.GetLocationList())
             {
-                string name = inst.m_location.m_prefabName.ToLowerInvariant();
-                if (name.Contains("kraken"))
-                {
-                    float dist = Vector3.Distance(origin, inst.m_position);
-                    if (dist < bestDist)
-                    {
-                        bestDist = dist;
-                        best = inst;
-                        found = true;
-                    }
-
-                    continue;
-                }
-
-                if (WorldGenerator.instance == null)
+                string name = InstanceName(inst);
+                if (!MatchesExactOrPattern(name, exact, patterns))
                 {
                     continue;
                 }
 
-                if (WorldGenerator.instance.GetBiome(inst.m_position) != Heightmap.Biome.Ocean)
+                float d = Vector3.Distance(origin, inst.m_position);
+                if (d < dist)
                 {
-                    continue;
-                }
-
-                float oceanDist = Vector3.Distance(origin, inst.m_position);
-                if (oceanDist < bestDist)
-                {
-                    bestDist = oceanDist;
-                    best = inst;
+                    dist = d;
+                    pos = inst.m_position;
+                    locName = name;
                     found = true;
                 }
             }
 
-            Vector3 pingPos;
-            if (found)
+            return found;
+        }
+
+        private static string InstanceName(ZoneSystem.LocationInstance inst)
+        {
+            if (inst.m_location == null)
             {
-                pingPos = best.m_position;
-            }
-            else
-            {
-                pingPos = origin + player.transform.forward * 800f;
-                pingPos.y = 0f;
-                player.Message(MessageHud.MessageType.Center, "No ocean POI listed — ping placed ahead. Hunt in open water during thunderstorms.");
+                return string.Empty;
             }
 
-            Minimap.instance.AddPin(pingPos, Minimap.PinType.Icon2, "Kraken hunt", true, false, player.GetPlayerID());
-            Chat.instance.SendPing(pingPos);
-            return true;
+            return inst.m_location.m_prefabName ?? string.Empty;
+        }
+
+        private static bool LocationTypeRegistered(string[] exact, string[] patterns, out string registeredName)
+        {
+            registeredName = null;
+            List<ZoneSystem.ZoneLocation> locs = ZoneSystem.instance.m_locations;
+            if (locs == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < locs.Count; i++)
+            {
+                ZoneSystem.ZoneLocation loc = locs[i];
+                if (loc == null || !loc.m_enable)
+                {
+                    continue;
+                }
+
+                string name = loc.m_prefabName;
+                if (MatchesExactOrPattern(name, exact, patterns))
+                {
+                    registeredName = name;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool MatchesExactOrPattern(string name, string[] exact, string[] patterns)
+        {
+            if (string.IsNullOrEmpty(name))
+            {
+                return false;
+            }
+
+            if (exact != null)
+            {
+                for (int i = 0; i < exact.Length; i++)
+                {
+                    if (name.Equals(exact[i], System.StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return NameMatches(name, patterns);
         }
 
         private static bool NameMatches(string name, string[] patterns)
         {
-            if (string.IsNullOrEmpty(name))
+            if (string.IsNullOrEmpty(name) || patterns == null)
             {
                 return false;
             }
@@ -136,14 +211,39 @@ namespace Cjayride.MLZTrailScrolls
             return false;
         }
 
+        private static string[] ExactNamesFor(MlzTrailKind kind)
+        {
+            switch (kind)
+            {
+                case MlzTrailKind.Frigga:
+                    return new[] { "SpiderCave01", "SpiderCave_Exterior" };
+                case MlzTrailKind.Balder:
+                    return new[] { "Balder_Altar" };
+                case MlzTrailKind.Surtr:
+                    return new[] { "LavaChamber" };
+                case MlzTrailKind.AshQueen:
+                    return new[] { "AshlandsCave_01", "AshlandsCave_02" };
+                case MlzTrailKind.EvaMist:
+                    return new[] { "SvartalfrQueenAltar" };
+                case MlzTrailKind.EvaAsh:
+                    return new[] { "BlazingDamnedOneAltar" };
+                case MlzTrailKind.EvaDeep:
+                    return new[] { "JotunnAltar" };
+                case MlzTrailKind.Kraken:
+                    return new[] { "Kraken" };
+                default:
+                    return null;
+            }
+        }
+
         private static string[] PatternsFor(MlzTrailKind kind)
         {
             switch (kind)
             {
                 case MlzTrailKind.Frigga:
-                    return new[] { "spiderlair", "spidercave", "offerbowl_frigga" };
+                    return new[] { "spidercave", "spiderlair" };
                 case MlzTrailKind.Balder:
-                    return new[] { "balder_altar", "balder" };
+                    return new[] { "balder_altar" };
                 case MlzTrailKind.Surtr:
                     return new[] { "lavachamber", "deposit_surtr" };
                 case MlzTrailKind.AshQueen:
@@ -154,6 +254,8 @@ namespace Cjayride.MLZTrailScrolls
                     return new[] { "blazingdamnedonealtar", "vegvisir_blazingdamned" };
                 case MlzTrailKind.EvaDeep:
                     return new[] { "jotunnaltar", "vegvisir_jotunn" };
+                case MlzTrailKind.Kraken:
+                    return new[] { "kraken" };
                 default:
                     return null;
             }

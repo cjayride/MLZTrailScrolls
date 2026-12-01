@@ -23,6 +23,7 @@ namespace Cjayride.MLZTrailScrolls
                 if (ObjectDB.instance != null)
                 {
                     TrailRecipeCosts.Apply(ObjectDB.instance);
+                    TrailScrollPrefabs.Fix(ObjectDB.instance);
                 }
             }
         }

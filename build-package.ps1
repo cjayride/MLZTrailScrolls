@@ -11,7 +11,7 @@ dotnet build (Join-Path $root 'Cjayride.MLZTrailScrolls.csproj') -c Release
 Copy-Item -Force (Join-Path $root 'bin\Release\net481\Cjayride.MLZTrailScrolls.dll') (Join-Path $pkg 'Cjayride.MLZTrailScrolls.dll')
 $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
-$zip = Join-Path $dist 'CJayride.MLZTrailScrolls-1.2.3.zip'
+$zip = Join-Path $dist 'CJayride.MLZTrailScrolls-1.2.5.zip'
 if (Test-Path $zip) { Remove-Item $zip }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive = [System.IO.Compression.ZipFile]::Open($zip, 1)

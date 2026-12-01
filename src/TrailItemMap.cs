@@ -24,10 +24,20 @@ namespace Cjayride.MLZTrailScrolls
                 return MlzTrailKind.None;
             }
 
-            MlzTrailKind kind = ScrollToKind(CleanName(item.m_dropPrefab != null ? item.m_dropPrefab.name : null));
+            string prefabName = CleanName(item.m_dropPrefab != null ? item.m_dropPrefab.name : null);
+            MlzTrailKind kind = ScrollToKind(prefabName);
             if (kind != MlzTrailKind.None)
             {
                 return kind;
+            }
+
+            if (prefabName.IndexOf("TrailScroll", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                kind = ScrollToKindFromToken(prefabName);
+                if (kind != MlzTrailKind.None)
+                {
+                    return kind;
+                }
             }
 
             string shared = item.m_shared != null ? item.m_shared.m_name : null;
@@ -81,6 +91,25 @@ namespace Cjayride.MLZTrailScrolls
             }
 
             return name.Replace("(Clone)", string.Empty).Trim();
+        }
+
+        internal static MlzTrailKind ScrollToKindFromToken(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                return MlzTrailKind.None;
+            }
+
+            string t = text.ToLowerInvariant();
+            if (t.Contains("frigga")) return MlzTrailKind.Frigga;
+            if (t.Contains("balder")) return MlzTrailKind.Balder;
+            if (t.Contains("kraken")) return MlzTrailKind.Kraken;
+            if (t.Contains("surtr")) return MlzTrailKind.Surtr;
+            if (t.Contains("ashqueen") || t.Contains("ash queen")) return MlzTrailKind.AshQueen;
+            if (t.Contains("evamist") || t.Contains("svartalfar")) return MlzTrailKind.EvaMist;
+            if (t.Contains("evaash") || t.Contains("hel demon")) return MlzTrailKind.EvaAsh;
+            if (t.Contains("evadeep") || t.Contains("jotunn")) return MlzTrailKind.EvaDeep;
+            return MlzTrailKind.None;
         }
 
         private static MlzTrailKind KindFromDisplayName(string name)

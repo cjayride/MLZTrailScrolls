@@ -1,3 +1,9 @@
+## 1.2.5
+- Trail scroll use shows a rune popup plus map open; miss text explains MLZ never placed the dungeon (not fog of war). Pins use vegvisir-style discovery.
+
+## 1.2.4
+- Trail scrolls no longer clone Wishbone (SeneaL ate right-click as equip). Clone Honey, force Consumable, intercept inventory right-click before other UI mods.
+
 ## 1.2.3
 - Right-click / use trail scrolls actually pings and pins the nearest boss site (Wishbone clones were not detected as our prefab).
 
