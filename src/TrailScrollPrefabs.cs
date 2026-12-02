@@ -37,6 +37,7 @@ namespace Cjayride.MLZTrailScrolls
                 shared.m_itemType = ItemDrop.ItemData.ItemType.Consumable;
                 shared.m_equipStatusEffect = null;
                 shared.m_attachOverride = ItemDrop.ItemData.ItemType.None;
+                CopyWishboneLook(db, go, shared);
                 if (string.IsNullOrEmpty(shared.m_name)
                     || shared.m_name.IndexOf("wishbone", System.StringComparison.OrdinalIgnoreCase) >= 0
                     || shared.m_name == "$item_wishbone")
@@ -61,7 +62,38 @@ namespace Cjayride.MLZTrailScrolls
                 {
                     item.m_shared.m_itemType = ItemDrop.ItemData.ItemType.Consumable;
                     item.m_shared.m_equipStatusEffect = null;
+                    CopyWishboneLook(db, db.GetItemPrefab(TrailItemMap.ScrollFor(TrailItemMap.KindFromScrollItem(item))), item.m_shared);
                 }
+            }
+        }
+
+        static void CopyWishboneLook(ObjectDB db, GameObject scroll, ItemDrop.ItemData.SharedData shared)
+        {
+            GameObject wish = db.GetItemPrefab("Wishbone");
+            if (wish == null)
+            {
+                return;
+            }
+
+            ItemDrop wishDrop = wish.GetComponent<ItemDrop>();
+            if (wishDrop != null && wishDrop.m_itemData != null && wishDrop.m_itemData.m_shared != null
+                && wishDrop.m_itemData.m_shared.m_icons != null && wishDrop.m_itemData.m_shared.m_icons.Length > 0)
+            {
+                shared.m_icons = wishDrop.m_itemData.m_shared.m_icons;
+            }
+
+            MeshFilter src = wish.GetComponentInChildren<MeshFilter>(true);
+            MeshFilter dst = scroll.GetComponentInChildren<MeshFilter>(true);
+            if (src != null && dst != null && src.sharedMesh != null)
+            {
+                dst.sharedMesh = src.sharedMesh;
+            }
+
+            MeshRenderer srcR = wish.GetComponentInChildren<MeshRenderer>(true);
+            MeshRenderer dstR = scroll.GetComponentInChildren<MeshRenderer>(true);
+            if (srcR != null && dstR != null && srcR.sharedMaterials != null)
+            {
+                dstR.sharedMaterials = srcR.sharedMaterials;
             }
         }
 

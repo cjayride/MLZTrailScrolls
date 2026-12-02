@@ -1,8 +1,8 @@
-﻿name: Cjayride_TrailScroll_Frigga
+name: Cjayride_TrailScroll_Frigga
 m_weight: 0.1
 m_name: Trail scroll (Frigga)
 m_description: Use to mark the nearest Frigga altar on the map. Consumed on use.
-clonePrefabName: Honey
+clonePrefabName: Wishbone
 m_maxStackSize: 10
 m_itemType: Consumable
 m_value: 0

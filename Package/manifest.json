@@ -1,6 +1,6 @@
 {
   "name": "MLZTrailScrolls",
-  "version_number": "1.2.5",
+  "version_number": "1.2.6",
   "website_url": "https://github.com/cjayride/MLZTrailScrolls",
   "description": "Prep-table trail offerings; sell at Haldor for scrolls; use scrolls to ping nearest MLZ heroic or EVA boss sites.",
   "dependencies": [

@@ -1,3 +1,7 @@
+## 1.2.6
+- Trail scrolls clone Wishbone again (look/icon). Still forced Consumable; right-click and EquipItem are intercepted so SeneaL cannot eat the use.
+- Client scrolls ask the dedicated server for the nearest MLZ location instance (client ZoneSystem list is empty).
+
 ## 1.2.5
 - Trail scroll use shows a rune popup plus map open; miss text explains MLZ never placed the dungeon (not fog of war). Pins use vegvisir-style discovery.
 

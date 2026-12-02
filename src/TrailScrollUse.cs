@@ -68,6 +68,21 @@ namespace Cjayride.MLZTrailScrolls
         }
     }
 
+    [HarmonyPatch(typeof(Humanoid), "EquipItem")]
+    internal static class TrailScrollEquipPatch
+    {
+        [HarmonyPriority(Priority.First)]
+        static bool Prefix(Humanoid __instance, ItemDrop.ItemData item, bool triggerEquipEffects)
+        {
+            if (__instance != Player.m_localPlayer)
+            {
+                return true;
+            }
+
+            return !TrailScrollUse.TryUse(__instance.GetInventory(), item);
+        }
+    }
+
     [HarmonyPatch(typeof(Player), "UseHotbarItem")]
     internal static class TrailScrollHotbarPatch
     {

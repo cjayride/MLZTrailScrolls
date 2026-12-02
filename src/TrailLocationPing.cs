@@ -38,13 +38,20 @@ namespace Cjayride.MLZTrailScrolls
                 return true;
             }
 
+            if (ZNet.instance != null && !ZNet.instance.IsServer())
+            {
+                TrailPingRpc.AskServer(kind, origin);
+                Announce(player, BossLabel(kind) + " trail", "Asking the server for the nearest site…", true);
+                return false;
+            }
+
             bool typeRegistered = LocationTypeRegistered(exact, patterns, out string registeredName);
             if (Game.instance != null)
             {
                 string ask = !string.IsNullOrEmpty(registeredName) ? registeredName : (exact != null && exact.Length > 0 ? exact[0] : null);
                 if (!string.IsNullOrEmpty(ask))
                 {
-                    Game.instance.DiscoverClosestLocation(ask, origin, BossLabel(kind) + " trail", (int)Minimap.PinType.Boss, true);
+                    Game.instance.DiscoverClosestLocation(ask, origin, BossLabel(kind) + " trail", (int)Minimap.PinType.Boss, false);
                 }
             }
 
@@ -74,22 +81,51 @@ namespace Cjayride.MLZTrailScrolls
 
             Vector3 pingPos = origin + player.transform.forward * 800f;
             pingPos.y = 0f;
-            Minimap.instance.DiscoverLocation(pingPos, Minimap.PinType.Icon2, "Kraken hunt", true);
+            Minimap.instance.DiscoverLocation(pingPos, Minimap.PinType.Icon2, "Kraken hunt", false);
             Chat.instance?.SendPing(pingPos);
             Announce(player, "Kraken trail", "No Kraken dungeon listed. A hunt ping was placed ahead — search open ocean in thunderstorms.", true);
             return true;
         }
 
+        internal static bool TryFindForRpc(MlzTrailKind kind, Vector3 origin, out Vector3 pos, out string locName)
+        {
+            pos = Vector3.zero;
+            locName = string.Empty;
+            if (kind == MlzTrailKind.Kraken)
+            {
+                return false;
+            }
+
+            return TryFindInstance(origin, ExactNamesFor(kind), PatternsFor(kind), out pos, out locName, out _);
+        }
+
+        internal static void ShowFoundPublic(Player player, MlzTrailKind kind, Vector3 pos, string locName, float dist)
+        {
+            ShowFound(player, kind, pos, locName, dist);
+        }
+
+        internal static void AnnounceMiss(Player player, MlzTrailKind kind)
+        {
+            string[] exact = ExactNamesFor(kind);
+            string[] patterns = PatternsFor(kind);
+            bool typeRegistered = LocationTypeRegistered(exact, patterns, out string registeredName);
+            string title = BossLabel(kind) + " trail";
+            string body = typeRegistered
+                ? "Server has no " + BossLabel(kind) + " dungeon instance (looked for " + registeredName + ")."
+                : "MonsterLabZ did not register a " + BossLabel(kind) + " dungeon location (expected names like SpiderCave01).";
+            Announce(player, title, body, false);
+        }
+
         private static void ShowFound(Player player, MlzTrailKind kind, Vector3 pos, string locName, float dist)
         {
             string pin = BossLabel(kind) + " trail";
-            Minimap.instance.DiscoverLocation(pos, Minimap.PinType.Boss, pin, true);
+            Minimap.instance.DiscoverLocation(pos, Minimap.PinType.Boss, pin, false);
             Chat.instance?.SendPing(pos);
             player.SetLookDir(pos - player.transform.position, 3.5f);
             Announce(
                 player,
                 pin,
-                "Marked nearest " + BossLabel(kind) + " site (" + locName + ") at " + dist.ToString("0") + " m. The map should open on the pin even if that forest is still fogged.",
+                "Pinned nearest " + BossLabel(kind) + " site (" + locName + ") at " + dist.ToString("0") + " m. Open the map when you want — it is not forced (SeneaL stays usable).",
                 true);
         }
 
@@ -97,10 +133,6 @@ namespace Cjayride.MLZTrailScrolls
         {
             player.Message(MessageHud.MessageType.Center, body);
             player.Message(MessageHud.MessageType.TopLeft, title + ": " + body);
-            if (TextViewer.instance != null)
-            {
-                TextViewer.instance.ShowText(TextViewer.Style.Rune, title, body, autoHide: true);
-            }
 
             Plugin.Log?.LogInfo((success ? "Trail ping OK: " : "Trail ping miss: ") + title + " — " + body);
         }
@@ -241,7 +273,7 @@ namespace Cjayride.MLZTrailScrolls
             switch (kind)
             {
                 case MlzTrailKind.Frigga:
-                    return new[] { "spidercave", "spiderlair" };
+                    return new[] { "spidercave01", "spidercave_exterior" };
                 case MlzTrailKind.Balder:
                     return new[] { "balder_altar" };
                 case MlzTrailKind.Surtr:

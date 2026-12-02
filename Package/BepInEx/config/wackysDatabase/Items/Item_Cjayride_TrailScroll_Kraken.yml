@@ -1,8 +1,8 @@
-﻿name: Cjayride_TrailScroll_Kraken
+name: Cjayride_TrailScroll_Kraken
 m_weight: 0.1
 m_name: Trail scroll (Kraken)
 m_description: Use to mark deep ocean for Kraken hunts. Consumed on use.
-clonePrefabName: Honey
+clonePrefabName: Wishbone
 m_maxStackSize: 10
 m_itemType: Consumable
 m_value: 0
